@@ -112,6 +112,22 @@ Two streams, sent only from backend code with typed templates (`backend/convex/e
 await sendEmail(ctx, { to: user.email, userId: user._id, template: "welcome", data: { name } });
 ```
 
+Set it up per project (idempotent, so safe to re-run):
+
+```sh
+pnpm email:setup                                   # dev deployment
+pnpm email:setup --prod                            # production, after `pnpm ship`
+pnpm email:setup --product-domain myapp.com        # also verify the app's domain for the product stream
+pnpm email:setup --test success@simulator.amazonses.com
+```
+
+It verifies the shared sending domain (DKIM, bounce domain, DMARC if none exists, with DNS written to
+Cloudflare). It creates the project's configuration set, SNS topic and subscription, and a sending key
+that may **only** send, **only** as this project's addresses (stored straight into Convex). New AWS
+accounts start in the SES **sandbox**, where project keys can reach only the
+[mailbox simulator](https://docs.aws.amazon.com/ses/latest/dg/send-an-email-from-console.html#send-email-simulator).
+Request production access in the SES console before launch.
+
 Mail is logged and sent only if the mutation commits, retried with backoff, and rate limited per
 recipient. Addresses that bounce or complain are suppressed automatically (SES events arrive through
 SNS, and the signatures are verified). Until SES is configured, sends are logged as `skipped`, so local

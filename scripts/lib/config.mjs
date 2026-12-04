@@ -34,5 +34,14 @@ export function loadProject(root) {
     // Optional analytics. phc_ tokens are public (write-only). Empty = analytics off.
     posthogToken: project.posthog?.projectToken || user.posthog?.projectToken || "",
     posthogHost: project.posthog?.host || user.posthog?.host || "https://eu.i.posthog.com",
+    // Email (Amazon SES). Shared transactional sender from your config; product sender per project.
+    email: {
+      region: user.email?.region || "eu-central-1",
+      awsProfile: user.email?.awsProfile || "",
+      transactionalDomain: user.email?.transactionalDomain || "",
+      transactionalLocalPart: user.email?.transactionalLocalPart || "notifications",
+      productDomain: project.email?.productDomain || "",
+      productLocalPart: project.email?.productLocalPart || "news",
+    },
   };
 }

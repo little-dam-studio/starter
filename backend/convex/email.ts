@@ -7,9 +7,14 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { env, internalAction, internalMutation, internalQuery } from "./_generated/server";
 import { templates, type TemplateName } from "./emails/templates";
+import { sendEmail } from "./lib/email";
 import { signUnsubscribe } from "./lib/unsubscribe";
 
 const MAX_ATTEMPTS = 3;
+// Higher = more final. Used so out-of-order SES events can't overwrite a worse outcome.
+const OUTCOME_RANK: Record<string, number> = {
+  skipped: 0, rate_limited: 0, suppressed: 0, failed: 0, queued: 1, sent: 2, delivered: 3, bounced: 4, complained: 5,
+};
 
 export const getLog = internalQuery({
   args: { logId: v.id("emailLog") },
@@ -141,14 +146,31 @@ export const recordEvent = internalMutation({
       .withIndex("by_message_id", (q) => q.eq("sesMessageId", sesMessageId))
       .unique();
     if (log) {
-      const status = type === "delivery" ? "delivered" : type === "bounce" ? (permanent ? "bounced" : log.status) : "complained";
-      await ctx.db.patch("emailLog", log._id, { status });
+      // SNS doesn't guarantee order (a Delivery can arrive after a Complaint). Never move backwards.
+      const next = type === "delivery" ? "delivered" : type === "bounce" ? (permanent ? "bounced" : log.status) : "complained";
+      if (OUTCOME_RANK[next] > OUTCOME_RANK[log.status]) await ctx.db.patch("emailLog", log._id, { status: next });
     }
     // Permanent bounces and complaints: never email this address again, on any stream.
     if (type === "complaint" || (type === "bounce" && permanent)) {
       for (const raw of recipients) await suppress(ctx, raw, type);
     }
     return null;
+  },
+});
+
+/**
+ * Admin-only test send (internal: run it from the Convex dashboard or
+ * `npx convex run email:sendTest '{"to":"success@simulator.amazonses.com"}'`).
+ * SES's mailbox simulator addresses work even in the sandbox:
+ * success@, bounce@, complaint@simulator.amazonses.com
+ */
+export const sendTest = internalMutation({
+  args: { to: v.string(), stream: v.optional(v.union(v.literal("transactional"), v.literal("product"))) },
+  returns: v.union(v.id("emailLog"), v.null()),
+  handler: async (ctx, { to, stream }) => {
+    return stream === "product"
+      ? await sendEmail(ctx, { to, template: "productUpdate", data: { title: "Test update", paragraphs: ["This is a test of the product stream."] } })
+      : await sendEmail(ctx, { to, template: "welcome", data: { name: "Test" } });
   },
 });
 

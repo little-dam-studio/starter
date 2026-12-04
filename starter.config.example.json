@@ -6,5 +6,11 @@
   "posthog": {
     "projectToken": "",
     "host": "https://eu.i.posthog.com"
+  },
+  "email": {
+    "region": "eu-central-1",
+    "awsProfile": "your-aws-sso-profile",
+    "transactionalDomain": "mail.yourdomain.com",
+    "transactionalLocalPart": "notifications"
   }
 }

@@ -12,7 +12,8 @@
     "check": "pnpm -r typecheck && pnpm -r lint && pnpm -r test",
     "test": "pnpm -r test",
     "secrets:scan": "node scripts/scan-secrets.mjs --all",
-    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true"
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
+    "email:setup": "node scripts/email-setup.mjs"
   },
   "packageManager": "pnpm@12.21.0",
   "engines": {

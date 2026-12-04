@@ -249,6 +249,7 @@ pnpm ios     # generate + open the Xcode project
 pnpm check   # typecheck, lint, isolation + rate-limit tests
 pnpm ship --domain ${slug}.com   # first deploy: Clerk prod, Convex prod, Railway, Cloudflare DNS
 pnpm ship    # redeploy
+pnpm email:setup [--prod] [--product-domain ${slug}.com]   # Amazon SES email
 \`\`\`
 
 | | |

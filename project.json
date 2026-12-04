@@ -9,5 +9,9 @@
   "posthog": {
     "projectToken": "",
     "host": ""
+  },
+  "email": {
+    "productDomain": "",
+    "productLocalPart": "news"
   }
 }

@@ -170,6 +170,16 @@ describe("suppression", () => {
     expect((await emailLogs(t)).map((l) => l.status)).toEqual(["suppressed", "queued"]);
   });
 
+  test("out-of-order events never downgrade an outcome (complaint, then a late delivery)", async () => {
+    configure();
+    const { t } = setup();
+    await t.run((ctx) => sendEmail(ctx, { to: "late@example.com", template: "welcome", data: {} }));
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    await t.mutation(internal.email.recordEvent, { sesMessageId: "msg-1", type: "complaint", permanent: false, recipients: ["late@example.com"] });
+    await t.mutation(internal.email.recordEvent, { sesMessageId: "msg-1", type: "delivery", permanent: false, recipients: [] });
+    expect((await emailLogs(t))[0].status).toBe("complained");
+  });
+
   test("delivery events update the log", async () => {
     configure();
     const { t } = setup();
