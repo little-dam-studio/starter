@@ -1,6 +1,7 @@
 name: CI
 on:
   push:
+    branches: [main, develop]
   pull_request:
 
 permissions:
@@ -10,18 +11,27 @@ jobs:
   secrets:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
-      - uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The gitleaks CLI is free for any repo (the GitHub Action needs a paid license for orgs).
+      - name: gitleaks (full history)
+        env: { GITLEAKS_VERSION: 8.30.1 }
+        run: |
+          base=https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION
+          tarball=gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz
+          curl -sSfLO "$base/$tarball"
+          curl -sSfL "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt" | grep " $tarball\$" | sha256sum -c -
+          tar -xzf "$tarball" gitleaks
+          ./gitleaks git . --no-banner --redact --exit-code 1
+      - name: Project secret scanner
+        run: node scripts/scan-secrets.mjs --all
 
   js:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       # convex/_generated is committed, so typecheck works without a deployment.
@@ -35,7 +45,7 @@ jobs:
   web-image:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build the production web image (same Dockerfile Railway uses)
         run: >
           docker build -f web/Dockerfile .
@@ -43,9 +53,10 @@ jobs:
           --build-arg VITE_CLERK_PUBLISHABLE_KEY=pk_test_Y2kucGxhY2Vob2xkZXIk
 
   apple:
-    runs-on: macos-15
+    # posthog-ios needs Swift tools 6.2+, i.e. Xcode 26 or newer.
+    runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: brew install xcodegen
       - run: cp apple/Config/Local.xcconfig.example apple/Config/Local.xcconfig
       - run: cd apple && xcodegen
@@ -60,9 +71,9 @@ jobs:
   #   needs: [secrets, js]
   #   runs-on: ubuntu-latest
   #   steps:
-  #     - uses: actions/checkout@v4
-  #     - uses: pnpm/action-setup@v4
-  #     - uses: actions/setup-node@v4
+  #     - uses: actions/checkout@v7
+  #     - uses: pnpm/action-setup@v6
+  #     - uses: actions/setup-node@v6
   #       with: { node-version: 22, cache: pnpm }
   #     - run: pnpm install --frozen-lockfile
   #     - run: cd backend && npx convex deploy

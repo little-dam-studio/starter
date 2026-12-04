@@ -163,6 +163,10 @@ AI coding assistants: [AGENTS.md](AGENTS.md) (also `CLAUDE.md`) lists the rules 
 dev deployment (`cd backend && npx convex dev`) and add `CLERK_PUBLISHABLE_KEY` to
 `backend/.env.local`, then run `pnpm env:sync`. Improvements here flow into every new project.
 
+**Branches:** `main` is the released template; it's protected and only changes through a
+pull request from `develop` with green CI. Do the work on `develop` (or a short branch off it),
+test it there, then open a `develop → main` PR to release.
+
 **Dropping an idea:** delete its Clerk app (dashboard.clerk.com) and its Convex project
 (dashboard.convex.dev → project settings).
 
