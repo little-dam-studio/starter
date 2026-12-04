@@ -75,6 +75,13 @@ Every `.env*` file except `.env.example` is git-ignored, as is `apple/Config/Loc
     anonymized in the PostHog project. Only the write-only `phc_` token ships to clients. A `phx_`
     personal API key is rejected by the env checks, the bundle scan and the pre-commit hook.
 
+12. **Email can't be abused.** No public function takes a recipient or content. Mail is sent only from
+    backend code with typed templates, where every interpolated value is HTML-escaped and subjects
+    are forced to one line (no header injection). SES events are accepted only from the configured
+    SNS topic with a valid AWS signature (certificate host checked, replays rejected). Unsubscribe
+    links are HMAC-signed, and only a POST unsubscribes, so link scanners can't. Each product gets its
+    own least-privilege SES key in its Convex env.
+
 ## Checklist when you add a feature
 
 - [ ] New private table → add `ownerId: v.id("users")` and an index starting with `ownerId`.

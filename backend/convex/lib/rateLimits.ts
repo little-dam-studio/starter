@@ -29,6 +29,10 @@ const limits = {
   // Global brake on brand-new accounts (bot sign-up waves). Raise it at launch.
   newUser: { kind: "fixed window", rate: 300, period: HOUR },
 
+  // Email: no inbox flooding per address, and stay well under the SES send quota.
+  emailPerRecipient: { kind: "token bucket", rate: 20, period: HOUR, capacity: 5 },
+  emailGlobal: { kind: "token bucket", rate: 600, period: MINUTE, capacity: 100 },
+
   // ---- Feature limits -----------------------------------------------------
   createNote: { kind: "token bucket", rate: 30, period: MINUTE, capacity: 10 },
   // Template for paid third-party calls (LLMs, email, SMS) from actions.

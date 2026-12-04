@@ -99,6 +99,24 @@ under `posthog`, and every new project starts with analytics on. Leave it empty 
 
 PostHog drops events from headless/automated browsers as bots, so check analytics in a real browser.
 
+## Email (Amazon SES, optional)
+
+Two streams, sent only from backend code with typed templates (`backend/convex/emails/templates.ts`):
+
+| Stream | From | For | Unsubscribe |
+| --- | --- | --- | --- |
+| `transactional` | one shared sender, e.g. `App <notifications@mail.yourdomain.com>` | receipts, payments, account and security mail | no (required mail) |
+| `product` | the app's own domain, e.g. `news@myapp.com` | newsletters, changelogs, announcements | one-click (RFC 8058) |
+
+```ts
+await sendEmail(ctx, { to: user.email, userId: user._id, template: "welcome", data: { name } });
+```
+
+Mail is logged and sent only if the mutation commits, retried with backoff, and rate limited per
+recipient. Addresses that bounce or complain are suppressed automatically (SES events arrive through
+SNS, and the signatures are verified). Until SES is configured, sends are logged as `skipped`, so local
+dev and the tests need no AWS account.
+
 ## Everyday commands
 
 | | |

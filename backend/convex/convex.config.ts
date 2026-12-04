@@ -16,6 +16,20 @@ const app = defineApp({
     // Tags every event so several products and environments can share one PostHog project.
     APP_SLUG: v.optional(v.string()),
     APP_ENV: v.optional(v.union(v.literal("development"), v.literal("production"))),
+    APP_NAME: v.optional(v.string()),
+    // Email via Amazon SES (optional; set by `pnpm email:setup`). Sending is a no-op until these exist.
+    AWS_SES_REGION: v.optional(v.string()),
+    AWS_SES_ACCESS_KEY_ID: v.optional(v.string()),
+    AWS_SES_SECRET_ACCESS_KEY: v.optional(v.string()),
+    EMAIL_CONFIGURATION_SET: v.optional(v.string()),
+    // "App <notifications@mail.littledam.com>": receipts, security, account mail.
+    EMAIL_FROM_TRANSACTIONAL: v.optional(v.string()),
+    // "App <news@myapp.com>": newsletters, changelogs, announcements (unsubscribable).
+    EMAIL_FROM_PRODUCT: v.optional(v.string()),
+    // SNS topic that delivers this product's SES bounce/complaint/delivery events.
+    EMAIL_SNS_TOPIC_ARN: v.optional(v.string()),
+    // Random secret that signs one-click unsubscribe links.
+    EMAIL_UNSUBSCRIBE_SECRET: v.optional(v.string()),
   },
 });
 

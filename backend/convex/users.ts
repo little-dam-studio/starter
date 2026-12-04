@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { internalMutation } from "./_generated/server";
 import { identityMutation, userQuery } from "./lib/functions";
+import { sendEmail } from "./lib/email";
 import { limit } from "./lib/rateLimits";
 import type { MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
@@ -43,11 +44,16 @@ export const store = identityMutation({
       return existing._id;
     }
     await limit(ctx, "newUser"); // global, not per user
-    return await ctx.db.insert("users", {
+    const userId = await ctx.db.insert("users", {
       tokenIdentifier: identity.tokenIdentifier,
       clerkUserId: identity.subject,
       ...profile,
     });
+    // Transactional welcome. A no-op until SES is configured, and never blocks sign-up.
+    if (profile.email) {
+      await sendEmail(ctx, { to: profile.email, userId, template: "welcome", data: { name: profile.name } });
+    }
+    return userId;
   },
 });
 
@@ -111,4 +117,10 @@ async function deleteUserData(ctx: MutationCtx, userId: Id<"users">) {
     .withIndex("by_owner", (q) => q.eq("ownerId", userId))
     .collect();
   for (const note of notes) await ctx.db.delete("notes", note._id);
+  // Email history is personal data. Suppressions stay (they prevent emailing this address again).
+  const emails = await ctx.db
+    .query("emailLog")
+    .withIndex("by_user", (q) => q.eq("userId", userId))
+    .collect();
+  for (const e of emails) await ctx.db.delete("emailLog", e._id);
 }

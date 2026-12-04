@@ -31,9 +31,18 @@ type Env = {
   readonly CONVEX_CLOUD_URL: string;
   readonly CONVEX_SITE_URL: string;
   readonly APP_ENV: "development" | "production" | undefined;
+  readonly APP_NAME: string | undefined;
   readonly APP_SLUG: string | undefined;
+  readonly AWS_SES_ACCESS_KEY_ID: string | undefined;
+  readonly AWS_SES_REGION: string | undefined;
+  readonly AWS_SES_SECRET_ACCESS_KEY: string | undefined;
   readonly CLERK_JWT_ISSUER_DOMAIN: string;
   readonly CLERK_WEBHOOK_SECRET: string | undefined;
+  readonly EMAIL_CONFIGURATION_SET: string | undefined;
+  readonly EMAIL_FROM_PRODUCT: string | undefined;
+  readonly EMAIL_FROM_TRANSACTIONAL: string | undefined;
+  readonly EMAIL_SNS_TOPIC_ARN: string | undefined;
+  readonly EMAIL_UNSUBSCRIBE_SECRET: string | undefined;
   readonly POSTHOG_HOST: string | undefined;
   readonly POSTHOG_PROJECT_TOKEN: string | undefined;
 };

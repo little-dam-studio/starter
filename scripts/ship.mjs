@@ -220,7 +220,7 @@ if (!state.convexIssuerSet) {
   save({ convexIssuerSet: true });
 }
 const posthogIngestHost = new URL(manifest.posthogHost).host; // e.g. eu.i.posthog.com
-const prodEnv = { APP_SLUG: manifest.slug, APP_ENV: "production",
+const prodEnv = { APP_SLUG: manifest.slug, APP_NAME: manifest.name, APP_ENV: "production",
   ...(manifest.posthogToken ? { POSTHOG_PROJECT_TOKEN: manifest.posthogToken, POSTHOG_HOST: posthogIngestHost } : {}) };
 for (const [k, v] of Object.entries(prodEnv)) sh("npx", ["convex", "env", "set", "--prod", `${k}=${v}`], { cwd: backend });
 const deployOut = sh("npx", ["convex", "deploy"], { cwd: backend });

@@ -191,7 +191,7 @@ if (!state.convexConfigured) {
   const set = spawnSync("npx", ["convex", "env", "set", "CLERK_JWT_ISSUER_DOMAIN", issuer], { cwd: join(dest, "backend"), encoding: "utf8" });
   if (set.status !== 0) die(`Setting CLERK_JWT_ISSUER_DOMAIN failed:\n${set.stdout}\n${set.stderr}`);
   const ph = config.posthog ?? {};
-  const analyticsEnv = { APP_SLUG: slug, APP_ENV: "development",
+  const analyticsEnv = { APP_SLUG: slug, APP_NAME: displayName, APP_ENV: "development",
     ...(ph.projectToken ? { POSTHOG_PROJECT_TOKEN: ph.projectToken, POSTHOG_HOST: new URL(ph.host || "https://eu.i.posthog.com").host } : {}) };
   for (const [k, v] of Object.entries(analyticsEnv)) {
     spawnSync("npx", ["convex", "env", "set", `${k}=${v}`], { cwd: join(dest, "backend"), encoding: "utf8" });
