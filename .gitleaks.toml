@@ -1,0 +1,23 @@
+# gitleaks: default rules + Clerk / Convex specifics.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "clerk-secret-key"
+description = "Clerk secret key"
+regex = '''sk_(live|test)_[A-Za-z0-9]{20,}'''
+
+[[rules]]
+id = "svix-webhook-secret"
+description = "Clerk/Svix webhook signing secret"
+regex = '''whsec_[A-Za-z0-9+/=]{20,}'''
+
+[[rules]]
+id = "convex-deploy-key"
+description = "Convex deploy/admin key"
+regex = '''(prod|dev|preview|project):[a-z0-9-]+\|[A-Za-z0-9+/=]{20,}'''
+
+[allowlist]
+description = "Publishable keys are public by design; example files hold placeholders"
+regexes = ['''pk_(test|live)_[A-Za-z0-9]+''']
+paths = ['''\.env\.example$''', '''Local\.xcconfig\.example$''']

@@ -1,0 +1,14 @@
+packages:
+  - backend
+  - web
+
+# Packages may only run install scripts if they are listed here.
+allowBuilds:
+  esbuild: true
+  core-js: false   # postinstall only prints a banner
+
+minimumReleaseAgeExclude:
+  - convex-helpers@0.1.138
+  - convex-test@0.0.76
+  - '@clerk/react@6.20.0'
+  - '@clerk/shared@4.52.0'

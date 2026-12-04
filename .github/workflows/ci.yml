@@ -1,0 +1,70 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      # convex/_generated is committed, so typecheck works without a deployment.
+      - run: pnpm check
+      - name: Build web and scan bundle for secrets
+        run: pnpm --filter @starter/web build && node web/scripts/check-bundle.mjs
+        env:
+          VITE_CONVEX_URL: https://ci-placeholder-000.convex.cloud
+          VITE_CLERK_PUBLISHABLE_KEY: pk_test_Y2kucGxhY2Vob2xkZXIk
+
+  web-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the production web image (same Dockerfile Railway uses)
+        run: >
+          docker build -f web/Dockerfile .
+          --build-arg VITE_CONVEX_URL=https://ci-placeholder-000.convex.cloud
+          --build-arg VITE_CLERK_PUBLISHABLE_KEY=pk_test_Y2kucGxhY2Vob2xkZXIk
+
+  apple:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: cp apple/Config/Local.xcconfig.example apple/Config/Local.xcconfig
+      - run: cd apple && xcodegen
+      - run: >
+          cd apple && xcodebuild -scheme Starter
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO build
+
+  # Uncomment once a production deployment exists. CONVEX_DEPLOY_KEY lives only in GitHub secrets.
+  # deploy-backend:
+  #   if: github.ref == 'refs/heads/main'
+  #   needs: [secrets, js]
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: pnpm/action-setup@v4
+  #     - uses: actions/setup-node@v4
+  #       with: { node-version: 22, cache: pnpm }
+  #     - run: pnpm install --frozen-lockfile
+  #     - run: cd backend && npx convex deploy
+  #       env:
+  #         CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}

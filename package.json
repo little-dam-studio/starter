@@ -1,0 +1,21 @@
+{
+  "name": "starter",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --parallel --filter @starter/backend --filter @starter/web dev",
+    "dev:backend": "pnpm --filter @starter/backend dev",
+    "dev:web": "pnpm --filter @starter/web dev",
+    "env:sync": "node scripts/sync-env.mjs",
+    "ios": "cd apple && xcodegen generate --quiet && open *.xcodeproj",
+    "new": "node scripts/new-project.mjs",
+    "ship": "node scripts/ship.mjs",
+    "check": "pnpm -r typecheck && pnpm -r lint && pnpm -r test",
+    "test": "pnpm -r test",
+    "secrets:scan": "node scripts/scan-secrets.mjs --all",
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22"
+  }
+}

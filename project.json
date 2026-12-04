@@ -1,0 +1,13 @@
+{
+  "name": "Starter",
+  "slug": "starter",
+  "bundleId": "",
+  "appleTeamId": "",
+  "clerkAppId": "",
+  "convexTeam": "",
+  "cloudflareKeychainService": "",
+  "posthog": {
+    "projectToken": "",
+    "host": ""
+  }
+}

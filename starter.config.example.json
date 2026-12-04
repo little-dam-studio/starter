@@ -1,0 +1,10 @@
+{
+  "appleTeamId": "ABCDE12345",
+  "bundleIdPrefix": "com.yourcompany",
+  "convexTeam": "your-convex-team-slug",
+  "cloudflareKeychainService": "starter-cloudflare",
+  "posthog": {
+    "projectToken": "",
+    "host": "https://eu.i.posthog.com"
+  }
+}

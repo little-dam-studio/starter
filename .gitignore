@@ -1,0 +1,35 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Personal defaults for the scripts (Apple team, Convex team...). See starter.config.example.json.
+starter.config.json
+
+# Environment: never commit. Use the matching .example file as a template.
+.env
+.env.*
+!.env.example
+apple/Config/Local.xcconfig
+
+# Xcode
+apple/*.xcodeproj/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+build/
+
+# OS / editors
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+apple/Config/Production.xcconfig
+.ship-state.json
+.starter-state.json
+
+# Local tool caches
+.impeccable/
+.claude/
+.clerk/

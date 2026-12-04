@@ -1,0 +1,61 @@
+# Static file server for the SPA, with security headers.
+# CLERK_FAPI_HOST and CONVEX_HOST are Railway service variables (set by `pnpm ship`),
+# so the CSP allows exactly this app's Clerk and Convex hosts and nothing else.
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:{$PORT:8080} {
+	root * /srv
+	encode zstd gzip
+
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self' https://{$CLERK_FAPI_HOST} https://cdn.protect.clerk.com https://challenges.cloudflare.com; connect-src 'self' https://{$CLERK_FAPI_HOST} https://*.protect.clerk.com:* https://{$CONVEX_HOST} wss://{$CONVEX_HOST}; img-src 'self' data: https://img.clerk.com; style-src 'self' 'unsafe-inline'; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'"
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Cross-Origin-Opener-Policy "same-origin-allow-popups"
+		-Server
+	}
+
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@html path / /index.html
+	header @html Cache-Control "no-cache"
+
+	# PostHog reverse proxy (PostHog's documented Caddy config, mounted at /ingest).
+	# Analytics stays first-party: ad-blockers don't drop it and the CSP stays 'self'.
+	handle_path /ingest/* {
+		@assets path /static/* /array/*
+		handle @assets {
+			reverse_proxy https://{$POSTHOG_ASSETS_HOST:eu-assets.i.posthog.com}:443 {
+				header_up Host {$POSTHOG_ASSETS_HOST:eu-assets.i.posthog.com}
+				header_up -Cookie
+				header_up -Authorization
+				header_down -Access-Control-Allow-Origin
+			}
+		}
+		handle {
+			# Forward only PostHog project keys; strip any other credentials.
+			@non_bearer {
+				not header Authorization "Bearer phc_*"
+			}
+			request_header @non_bearer -Authorization
+			reverse_proxy https://{$POSTHOG_HOST:eu.i.posthog.com}:443 {
+				header_up Host {$POSTHOG_HOST:eu.i.posthog.com}
+				header_up -Cookie
+				header_down -Access-Control-Allow-Origin
+			}
+		}
+	}
+
+	# Everything else is the SPA. In its own `handle` so try_files can't
+	# rewrite /ingest/* to index.html (try_files runs before handle_path otherwise).
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+}

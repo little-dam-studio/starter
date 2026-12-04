@@ -1,0 +1,12 @@
+// For App Store builds, point this at a Production.xcconfig holding your
+// pk_live_ key and production Convex host. Those are public values, but keep
+// them out of git anyway so dev and prod can't get mixed up.
+// Defaults; Local.xcconfig overrides them.
+APP_BUNDLE_ID = com.example.starter
+APP_TEAM_ID =
+POSTHOG_PROJECT_TOKEN =
+POSTHOG_HOST = eu.i.posthog.com
+APP_SLUG = starter
+
+#include? "Local.xcconfig"
+#include? "Production.xcconfig"

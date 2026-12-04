@@ -1,0 +1,11 @@
+// Public client config comes from Local.xcconfig, which `pnpm env:sync`
+// generates and git ignores. Never put secrets in any xcconfig: everything
+// here ends up in the app bundle's Info.plist, and anyone can read it.
+// Defaults; Local.xcconfig overrides them.
+APP_BUNDLE_ID = com.example.starter
+APP_TEAM_ID =
+POSTHOG_PROJECT_TOKEN =
+POSTHOG_HOST = eu.i.posthog.com
+APP_SLUG = starter
+
+#include? "Local.xcconfig"

@@ -1,0 +1,79 @@
+name: Starter
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+
+packages:
+  # Pinned exactly. Bump on purpose, never implicitly.
+  Clerk:
+    url: https://github.com/clerk/clerk-ios
+    exactVersion: 1.8.0
+  ConvexMobile:
+    url: https://github.com/get-convex/convex-swift
+    exactVersion: 0.9.0
+  ClerkConvex:
+    url: https://github.com/clerk/clerk-convex-swift
+    exactVersion: 0.1.0
+  PostHog:
+    url: https://github.com/PostHog/posthog-ios
+    exactVersion: 4.2.7
+
+configFiles:
+  Debug: Config/Debug.xcconfig
+  Release: Config/Release.xcconfig
+
+targets:
+  Starter:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - path: App
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Starter
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        # Public values only, injected from Config/Local.xcconfig (`pnpm env:sync`).
+        ClerkPublishableKey: $(CLERK_PUBLISHABLE_KEY)
+        ConvexDeploymentHost: $(CONVEX_DEPLOYMENT_HOST)
+        # Optional analytics (phc_ token is write-only/public). Empty = off.
+        PostHogProjectToken: $(POSTHOG_PROJECT_TOKEN)
+        PostHogHost: $(POSTHOG_HOST)
+        AppSlug: $(APP_SLUG)
+        # ATS stays at its secure default: HTTPS only, no exceptions.
+    entitlements:
+      path: App/Starter.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+    settings:
+      base:
+        # Bundle id and team come from Config/Local.xcconfig (`pnpm env:sync`), not git.
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+        PRODUCT_NAME: Starter
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        DEVELOPMENT_TEAM: $(APP_TEAM_ID)
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO
+        # convex-swift ships arm64-only simulator binaries.
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+    dependencies:
+      - package: Clerk
+        product: ClerkKit
+      - package: Clerk
+        product: ClerkKitUI
+      - package: ConvexMobile
+      - package: ClerkConvex
+      - package: PostHog

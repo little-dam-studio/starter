@@ -1,0 +1,10 @@
+# Never send local env, build output, or native code to the image build.
+**/node_modules
+**/.env*
+!**/.env.example
+**/dist
+apple
+.git
+.github
+*.md
+.ship-state.json
